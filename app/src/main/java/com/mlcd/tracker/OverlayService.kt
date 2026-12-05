@@ -72,15 +72,14 @@ class OverlayService : Service() {
         }
         for (i in 0..4) {
             val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, dp(6)) }
-            val name = label(Spells.all[0].name, 14f, Color.WHITE).apply {
-                background = shape(Color.parseColor("#2C2C31"), dp(10).toFloat())
-                setPadding(0, dp(10), 0, dp(10))
-                setOnClickListener {
-                    performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                    sel[i] = (sel[i] + 1) % Spells.all.size
-                    end[i] = 0; text = Spells.all[sel[i]].name
-                }
+            val icon = Icon(this, 0)
+            val name = label(Spells.all[0].name, 13f, Color.WHITE).apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL }
+            val pick = View.OnClickListener { v ->
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                sel[i] = (sel[i] + 1) % Spells.all.size
+                end[i] = 0; icon.set(sel[i]); name.text = Spells.all[sel[i]].name
             }
+            icon.setOnClickListener(pick); name.setOnClickListener(pick)
             val tm = label("SIAP", 16f, GRN).apply {
                 setOnClickListener {
                     performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
@@ -89,8 +88,9 @@ class OverlayService : Service() {
                 setOnLongClickListener { end[i] = 0; true }
             }
             timers[i] = tm
-            row.addView(name, LinearLayout.LayoutParams(dp(96), -2))
-            row.addView(tm, LinearLayout.LayoutParams(dp(64), -2).apply { leftMargin = dp(6) })
+            row.addView(icon, LinearLayout.LayoutParams(dp(38), dp(38)))
+            row.addView(name, LinearLayout.LayoutParams(dp(78), -2).apply { leftMargin = dp(8) })
+            row.addView(tm, LinearLayout.LayoutParams(dp(60), -2))
             panel.addView(row)
         }
         panel.addView(label("Tutup", 13f, SUB).apply {
@@ -113,9 +113,13 @@ class OverlayService : Service() {
                 }
                 MotionEvent.ACTION_UP -> {
                     if (!moved) {
-                        if (panel.visibility == View.VISIBLE) panel.animate().alpha(0f).setDuration(150)
-                            .withEndAction { panel.visibility = View.GONE }.start()
-                        else { panel.alpha = 0f; panel.visibility = View.VISIBLE; panel.animate().alpha(1f).setDuration(180).start() }
+                        if (panel.visibility == View.VISIBLE) panel.animate().alpha(0f).setDuration(150).withEndAction {
+                            panel.visibility = View.GONE; lp.width = -2; wm.updateViewLayout(root, lp)
+                        }.start()
+                        else {
+                            lp.width = dp(206); wm.updateViewLayout(root, lp)
+                            panel.alpha = 0f; panel.visibility = View.VISIBLE; panel.animate().alpha(1f).setDuration(180).start()
+                        }
                     }
                     true
                 }
