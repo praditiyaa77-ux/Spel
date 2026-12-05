@@ -74,15 +74,17 @@ class MainActivity : Activity() {
             background = shape(CARD, dp(16).toFloat())
             setPadding(dp(16), dp(8), dp(16), dp(8))
         }
-        fun row(a: String, b: String, c: String, color: Int, bold: Boolean) {
-            val r = LinearLayout(this).apply { setPadding(0, dp(10), 0, dp(10)) }
+        fun row(a: String, b: String, c: String, color: Int, bold: Boolean, idx: Int = -1) {
+            val r = LinearLayout(this).apply { setPadding(0, dp(8), 0, dp(8)); gravity = Gravity.CENTER_VERTICAL }
+            val lp0 = LinearLayout.LayoutParams(dp(30), dp(30)).apply { rightMargin = dp(12) }
+            r.addView(if (idx >= 0) Icon(this@MainActivity, idx) else android.view.View(this@MainActivity), lp0)
             r.addView(tv(a, 16f, color, bold).apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
             r.addView(tv(b, 16f, SUB, bold).apply { layoutParams = LinearLayout.LayoutParams(dp(70), -2); gravity = Gravity.END })
             r.addView(tv(c, 16f, if (bold) SUB else GRN, bold).apply { layoutParams = LinearLayout.LayoutParams(dp(70), -2); gravity = Gravity.END })
             card.addView(r)
         }
         row("Spell", "Standar", "Talent", SUB, false)
-        for (s in Spells.all) row(s.name, "${s.base}s", "${Spells.cd(s, cdr)}s", Color.WHITE, false)
+        for ((n, s) in Spells.all.withIndex()) row(s.name, "${s.base}s", "${Spells.cd(s, cdr)}s", Color.WHITE, false, n)
         col.addView(card)
         col.addView(tv("Angka CD ada di Spells.kt, gampang diubah kalau patch berubah.", 12f, SUB).apply { setPadding(dp(4), dp(16), 0, 0) })
 
